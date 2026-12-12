@@ -1,5 +1,8 @@
 # Wisp
 
+[![CI](https://github.com/ShravanPaladugula/wisp/actions/workflows/ci.yml/badge.svg)](https://github.com/ShravanPaladugula/wisp/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **Describe it. Watch it print.**
 
 Wisp is a voice-to-3D-print kiosk. Walk up to a touchscreen, say what you want,
@@ -113,6 +116,7 @@ deploy/
   start.sh             start the server and Chromium in kiosk mode
   conjure-kiosk.service  systemd unit that runs start.sh
 docs/DEPLOYMENT.md   kiosk deployment guide
+tests/               smoke tests (pytest), run by CI
 PRODUCT.md, DESIGN.md  product brief and design system
 ```
 
@@ -124,3 +128,13 @@ the SQLite gallery `conjure.db` — are created on first run and gitignored.
 FastAPI · Uvicorn · trimesh · Three.js · OpenSCAD · OrcaSlicer / CuraEngine ·
 Moonraker · Anthropic Claude · Meshy · ElevenLabs · FalkorDB · Linkup ·
 Supabase · InsForge · SQLite
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues privately as
+described in [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE). Bundled third-party code and fonts keep their own licenses;
+see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -4,6 +4,7 @@ output/
 logs/
 conjure.db
 __pycache__/
+.pytest_cache/
 *.pyc
 *.bak-*
 .cursor/
