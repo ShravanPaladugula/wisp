@@ -12,10 +12,10 @@ statements drifts from the app, and you end up demoing a graph shape the kiosk
 does not actually produce.
 
 Usage
-  .venv/bin/python seed_memory.py                # add the seed builds
-  .venv/bin/python seed_memory.py --dry-run      # show what would be written
-  .venv/bin/python seed_memory.py --reset        # delete the graph first
-  .venv/bin/python seed_memory.py --verify       # just report what is there
+  .venv/bin/python scripts/seed_memory.py                # add the seed builds
+  .venv/bin/python scripts/seed_memory.py --dry-run      # show what would be written
+  .venv/bin/python scripts/seed_memory.py --reset        # delete the graph first
+  .venv/bin/python scripts/seed_memory.py --verify       # just report what is there
 
 Unlike the kiosk, this exits non-zero when FalkorDB is unreachable. The app
 degrades quietly because a print must not fail over a missing graph; a seeder
@@ -24,8 +24,12 @@ that quietly does nothing is just a lie with a zero exit code.
 
 import argparse
 import sys
+from pathlib import Path
 
-import main
+# main.py lives one level up, at the repo root.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import main  # noqa: E402
 
 
 # Grouped into families that share a material and a wall/clearance figure, so

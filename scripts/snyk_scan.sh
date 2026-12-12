@@ -2,7 +2,7 @@
 #
 # Run the full Snyk scan over the kiosk: dependencies (SCA) + source code (SAST).
 #
-#   ./snyk_scan.sh
+#   ./scripts/snyk_scan.sh
 #
 # Needs SNYK_TOKEN, either exported or set in .env. Get one from
 # https://app.snyk.io/account (it is the "auth token" field), then either:
@@ -27,7 +27,7 @@
 #     a broken one, so `set -e` would abort exactly when the scan worked.
 
 set -uo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."   # run from the repo root
 
 VENV_PY="$PWD/.venv/bin/python"
 OUT_DIR="$PWD/output/snyk"          # under output/, which is gitignored

@@ -2,14 +2,14 @@
 """
 Run this once after adding Supabase credentials to .env.
 Creates the storage bucket and verifies the connection.
-Usage: .venv/bin/python3 setup_supabase.py
+Usage: .venv/bin/python3 scripts/setup_supabase.py
 """
 import os
 import time
 from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv(Path(__file__).parent / ".env")
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 SUPABASE_URL      = os.getenv("SUPABASE_URL", "")
 SUPABASE_ANON_KEY = os.getenv("SUPABASE_ANON_KEY", "")
@@ -58,7 +58,7 @@ try:
         file_options={"content-type": "text/plain", "upsert": "true"}
     )
     public_url = client.storage.from_(SUPABASE_BUCKET).get_public_url(test_path)
-    print(f"Test upload OK")
+    print("Test upload OK")
     print(f"Public URL: {public_url}")
 except Exception as e:
     print(f"Test upload failed: {e}")

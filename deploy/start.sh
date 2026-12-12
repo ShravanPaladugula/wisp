@@ -1,8 +1,10 @@
 #!/bin/bash
 set -e
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# This script lives in deploy/; everything it runs is relative to the repo root.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$SCRIPT_DIR"
+mkdir -p "$SCRIPT_DIR/logs"   # gitignored, so absent on a fresh clone
 
 # Disable screen blanking and power management for kiosk
 xset s off          2>/dev/null || true

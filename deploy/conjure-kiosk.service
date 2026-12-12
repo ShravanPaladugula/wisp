@@ -8,7 +8,7 @@ Type=simple
 User=orangepi
 Group=orangepi
 WorkingDirectory=/home/orangepi/conjure-kiosk
-ExecStart=/home/orangepi/conjure-kiosk/start.sh
+ExecStart=/home/orangepi/conjure-kiosk/deploy/start.sh
 Restart=always
 RestartSec=5
 Environment=DISPLAY=:0

@@ -16,8 +16,8 @@ __pycache__/
 .dccache
 
 # scratch design prototypes / unused vendor
-/vendor/proto-*.html
-/vendor/gsap.min.js
+/web/vendor/proto-*.html
+/web/vendor/gsap.min.js
 
 # InsForge & AI agent skills
 .insforge

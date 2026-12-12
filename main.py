@@ -23,12 +23,13 @@ from fastapi import FastAPI, BackgroundTasks, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse, FileResponse
 from pydantic import BaseModel
-from supabase import create_client, Client
+from supabase import create_client
 
 # ---------------------------------------------------------------------------
 # Config
 # ---------------------------------------------------------------------------
 BASE_DIR = Path(__file__).resolve().parent
+WEB_DIR  = BASE_DIR / "web"   # kiosk UI: pages, self-hosted fonts, vendored three.js
 load_dotenv(BASE_DIR / ".env")
 
 logging.basicConfig(
@@ -42,6 +43,8 @@ MESHY_API_KEY        = os.getenv("MESHY_API_KEY", "")
 INSFORGE_API_KEY     = os.getenv("INSFORGE_API_KEY", "")
 INSFORGE_BASE_URL    = os.getenv("INSFORGE_BASE_URL", "https://api.insforge.dev")
 ORCASLICER_PATH      = os.getenv("ORCASLICER_PATH", "/usr/bin/orcaslicer")
+# Not read by the slicer any more: the OrcaSlicer 2.4 CLI is driven with the
+# flattened presets in profiles/flat_*.json (see run_slicing / orca_slice_sync).
 ORCASLICER_PROFILE   = os.getenv("ORCASLICER_PROFILE", str(BASE_DIR / "profiles" / "neptune4plus_orca.json"))
 CURAENGINE_PATH      = os.getenv("CURAENGINE_PATH", "/usr/bin/CuraEngine")
 CURA_RESOURCES_PATH  = os.getenv("CURA_RESOURCES_PATH", "/usr/share/cura/resources")
@@ -1587,7 +1590,7 @@ def falkordb_status() -> dict:
 # ---------------------------------------------------------------------------
 # Snyk — last recorded security scan
 #
-# This reads the artifacts ./snyk_scan.sh left on disk. It never invokes the
+# This reads the artifacts ./scripts/snyk_scan.sh left on disk. It never invokes the
 # Snyk CLI and never contacts api.snyk.io: a health endpoint that shelled out
 # to a network scanner would take tens of seconds and would fail whenever the
 # network did, which is the opposite of what a health check is for. So this
@@ -1693,7 +1696,7 @@ def snyk_status() -> dict:
     summary = _snyk_read_json("summary.json")
     if not isinstance(summary, dict) or "dependencies_exit" not in summary:
         return {"scanned": False,
-                "reason": "no scan recorded — run ./snyk_scan.sh"}
+                "reason": "no scan recorded — run ./scripts/snyk_scan.sh"}
 
     scanned_at = str(summary.get("scanned_at") or "")
     age_hours = None
@@ -2206,10 +2209,10 @@ def speak(text: str) -> dict:
             if "quota" in body or "credit" in body:
                 print(f"[TTS] ElevenLabs 401 — out of credits: {r.text[:200]}")
                 return {"ok": False, "reason": "quota_exceeded", "message": "Sorry, cannot use voice at this moment"}
-            print(f"[TTS] ElevenLabs 401 — invalid or expired key")
+            print("[TTS] ElevenLabs 401 — invalid or expired key")
             return {"ok": False, "reason": "invalid_key", "message": "Voice unavailable — invalid API key"}
         elif r.status_code == 429:
-            print(f"[TTS] ElevenLabs 429 — rate limited or out of credits")
+            print("[TTS] ElevenLabs 429 — rate limited or out of credits")
             return {"ok": False, "reason": "quota_exceeded", "message": "Sorry, cannot use voice at this moment"}
         else:
             print(f"[TTS] ElevenLabs error {r.status_code}: {r.text[:200]}")
@@ -2743,7 +2746,6 @@ async def run_slicing() -> None:
         stl_path       = OUTPUT_DIR / "model.stl"
         gcode_path     = OUTPUT_DIR / "model.gcode"
         orca_path      = ORCASLICER_PATH
-        orca_profile   = Path(ORCASLICER_PROFILE)
         cura_path      = CURAENGINE_PATH
         cura_profile   = PROFILES_DIR / f"{PRINTER_PROFILE}_cura.def.json"
         cura_resources = CURA_RESOURCES_PATH
@@ -2970,10 +2972,10 @@ app = FastAPI(title="Conjure Kiosk", version="2.2.0")
 
 # Self-hosted web fonts (Archivo + IBM Plex Mono) so the kiosk renders correct
 # type with no network dependency at boot.
-app.mount("/fonts", StaticFiles(directory=str(BASE_DIR / "fonts")), name="fonts")
+app.mount("/fonts", StaticFiles(directory=str(WEB_DIR / "fonts")), name="fonts")
 
 # Self-hosted three.js r128 + GLTF/STL loaders — the 3D viewer must work offline.
-app.mount("/vendor", StaticFiles(directory=str(BASE_DIR / "vendor")), name="vendor")
+app.mount("/vendor", StaticFiles(directory=str(WEB_DIR / "vendor")), name="vendor")
 
 
 @app.on_event("startup")
@@ -2998,13 +3000,13 @@ async def startup_event() -> None:
 @app.get("/", response_class=HTMLResponse)
 @app.get("/landing", response_class=HTMLResponse)
 def get_landing() -> HTMLResponse:
-    return HTMLResponse(content=(BASE_DIR / "landing.html").read_text())
+    return HTMLResponse(content=(WEB_DIR / "landing.html").read_text(encoding="utf-8"))
 
 
 # The working kiosk app (describe -> generate -> view -> slice -> print).
 @app.get("/app", response_class=HTMLResponse)
 def get_app() -> HTMLResponse:
-    return HTMLResponse(content=(BASE_DIR / "index.html").read_text())
+    return HTMLResponse(content=(WEB_DIR / "index.html").read_text(encoding="utf-8"))
 
 
 class GenerateRequest(BaseModel):
